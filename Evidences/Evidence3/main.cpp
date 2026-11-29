@@ -8,6 +8,9 @@
 
 using namespace std;
 
+void showTop10(BST& ipTree);
+void searchIP(BST& ipTree);
+
 int readPrediction() {
     int prediction;
 
@@ -64,6 +67,21 @@ int main() {
                     prediction
                 );
             }
+        } else if (option == 2) {
+            int prediction = readPrediction();
+
+            if (prediction != 0) {
+                runSortOption(
+                    records,
+                    "output607-2.out",
+                    MinRegistroPriority(),
+                    prediction
+                );
+            }
+        } else if (option == 3) {
+            showTop10(ipTree);
+        } else if (option == 4) {
+            searchIP(ipTree);
         } else if (option != 5) {
             cout << "Opcion invalida.\n";
         }
