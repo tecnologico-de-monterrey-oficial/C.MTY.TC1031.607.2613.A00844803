@@ -12,3 +12,11 @@ Desde esta carpeta:
 ```bash
 g++ -std=c++11 main.cpp -o evidencia3
 ./evidencia3
+```
+
+## Pruebas de estructuras
+
+```bash
+g++ -std=c++11 tests.cpp -o tests
+./tests
+```
