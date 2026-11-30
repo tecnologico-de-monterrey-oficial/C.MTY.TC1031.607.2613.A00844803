@@ -2,6 +2,9 @@
 
 **Cesar Cardenas - A00844803**
 
+## Video explicativo
+https://drive.google.com/file/d/1uSGgBv14PqOSF-JdzAbgbPEwdz5NOd3Z/view?usp=sharing
+
 ## Compilar y ejecutar
 
 Desde esta carpeta:
