@@ -4,12 +4,10 @@
 #include <vector>
 
 #include "DataLoader.h"
+#include "Reports.h"
 #include "SortRunner.h"
 
 using namespace std;
-
-void showTop10(BST& ipTree);
-void searchIP(BST& ipTree);
 
 int readPrediction() {
     int prediction;
