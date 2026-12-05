@@ -4,27 +4,35 @@
 
 #include <algorithm>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <vector>
 #include <queue>
 #include "Edge.h"
 using namespace std;
 
+template <typename T>
 class Graph {
 private:
-    vector<string> vertices;
-    vector< vector<Edge> > adjList;
-    int findVertex(string vertex);
+    vector<T> vertices;
+    vector< vector< Edge<T> > > adjList;
+    int findVertex(T vertex);
+    void DFSHelper(int index, vector<bool>& status);
 public:
     Graph() {};
-    void addVertex(string vertex);
-    void addEdge(Edge edge);
+    Graph(vector<T> vertexList, vector< Edge<T> > edgeList);
+    void addVertex(T vertex);
+    void addEdge(Edge<T> edge);
+    void removeVertex(T vertex);
+    void removeEdge(Edge<T> edge);
     void print();
-    void BFS(string vertex);
+    void BFS(T vertex);
+    void DFS(T vertex);
+    void dijkstra(T vertex);
 };
 
-int Graph::findVertex(string vertex) {
-    // Busca el vértice y devuelve su posición dentro del vector.
+template <typename T>
+int Graph<T>::findVertex(T vertex) {
     auto it = find(vertices.begin(), vertices.end(), vertex);
     if (it != vertices.end()) {
         return it - vertices.begin();
@@ -32,16 +40,28 @@ int Graph::findVertex(string vertex) {
     return -1;
 }
 
-void Graph::addVertex(string vertex) {
+template <typename T>
+Graph<T>::Graph(vector<T> vertexList, vector< Edge<T> > edgeList) {
+    for (auto vertex : vertexList) {
+        addVertex(vertex);
+    }
+    for (auto edge : edgeList) {
+        addEdge(edge);
+    }
+}
+
+template <typename T>
+void Graph<T>::addVertex(T vertex) {
     if (findVertex(vertex) == -1) {
         vertices.push_back(vertex);
-        adjList.push_back(vector<Edge>()); // <-
+        adjList.push_back(vector< Edge<T> >());
     } else {
         throw invalid_argument("el vértice ya existe");
     }
 }
 
-void Graph::addEdge(Edge edge) {
+template <typename T>
+void Graph<T>::addEdge(Edge<T> edge) {
     int sourceIndex = findVertex(edge.source);
     int targetIndex = findVertex(edge.target);
 
@@ -49,10 +69,54 @@ void Graph::addEdge(Edge edge) {
         throw invalid_argument("La fuente o el destino no existen");
     }
 
+    for (int i = 0; i < adjList[sourceIndex].size(); i++) {
+        if (adjList[sourceIndex][i].target == edge.target) {
+            adjList[sourceIndex][i].weight = edge.weight;
+            return;
+        }
+    }
     adjList[sourceIndex].push_back(edge);
 }
 
-void Graph::BFS(string vertex) {
+template <typename T>
+void Graph<T>::removeVertex(T vertex) {
+    int index = findVertex(vertex);
+    if (index == -1) {
+        throw invalid_argument("el vértice no existe");
+    }
+
+    vertices.erase(vertices.begin() + index);
+    adjList.erase(adjList.begin() + index);
+
+    for (int i = 0; i < adjList.size(); i++) {
+        for (int j = adjList[i].size() - 1; j >= 0; j--) {
+            if (adjList[i][j].target == vertex) {
+                adjList[i].erase(adjList[i].begin() + j);
+            }
+        }
+    }
+}
+
+template <typename T>
+void Graph<T>::removeEdge(Edge<T> edge) {
+    int sourceIndex = findVertex(edge.source);
+    int targetIndex = findVertex(edge.target);
+
+    if (sourceIndex == -1 || targetIndex == -1) {
+        throw invalid_argument("La fuente o el destino no existen");
+    }
+
+    for (int i = 0; i < adjList[sourceIndex].size(); i++) {
+        if (adjList[sourceIndex][i].target == edge.target) {
+            adjList[sourceIndex].erase(adjList[sourceIndex].begin() + i);
+            return;
+        }
+    }
+    throw invalid_argument("el arco no existe");
+}
+
+template <typename T>
+void Graph<T>::BFS(T vertex) {
     vector<bool> status(vertices.size(), false);
     queue<int> q;
     int index = findVertex(vertex);
@@ -65,7 +129,6 @@ void Graph::BFS(string vertex) {
             q.pop();
             for (auto neighbor : adjList[index]) {
                 int neighborIndex = findVertex(neighbor.target);
-                // voy a asumir que existe
                 if (!status[neighborIndex]) {
                     q.push(neighborIndex);
                     status[neighborIndex] = true;
@@ -73,10 +136,95 @@ void Graph::BFS(string vertex) {
             }
         }
         cout << endl;
+    } else {
+        throw invalid_argument("el vértice no existe");
     }
 }
 
-void Graph::print() {
+template <typename T>
+void Graph<T>::DFSHelper(int index, vector<bool>& status) {
+    status[index] = true;
+    cout << vertices[index] << " ";
+    for (auto neighbor : adjList[index]) {
+        int neighborIndex = findVertex(neighbor.target);
+        if (!status[neighborIndex]) {
+            DFSHelper(neighborIndex, status);
+        }
+    }
+}
+
+template <typename T>
+void Graph<T>::DFS(T vertex) {
+    vector<bool> status(vertices.size(), false);
+    int index = findVertex(vertex);
+    if (index != -1) {
+        DFSHelper(index, status);
+        cout << endl;
+    } else {
+        throw invalid_argument("el vértice no existe");
+    }
+}
+
+template <typename T>
+void Graph<T>::dijkstra(T vertex) {
+    int start = findVertex(vertex);
+    if (start == -1) {
+        throw invalid_argument("el vértice no existe");
+    }
+
+    const int INF = numeric_limits<int>::max();
+    vector<int> distance(vertices.size(), INF);
+    vector<int> previous(vertices.size(), -1);
+    vector<bool> status(vertices.size(), false);
+
+    distance[start] = 0;
+    for (int count = 0; count < vertices.size(); count++) {
+        int current = -1;
+        for (int i = 0; i < vertices.size(); i++) {
+            if (!status[i] && distance[i] != INF && (current == -1 || distance[i] < distance[current])) {
+                current = i;
+            }
+        }
+        if (current == -1) {
+            break;
+        }
+        status[current] = true;
+        for (auto neighbor : adjList[current]) {
+            if (neighbor.weight < 0) {
+                throw invalid_argument("Dijkstra no admite pesos negativos");
+            }
+            int neighborIndex = findVertex(neighbor.target);
+            if (distance[current] + neighbor.weight < distance[neighborIndex]) {
+                distance[neighborIndex] = distance[current] + neighbor.weight;
+                previous[neighborIndex] = current;
+            }
+        }
+    }
+
+    for (int i = 0; i < vertices.size(); i++) {
+        cout << vertices[start] << " -> " << vertices[i] << ": ";
+        if (distance[i] == INF) {
+            cout << "sin camino" << endl;
+        } else {
+            vector<int> path;
+            for (int at = i; at != -1; at = previous[at]) {
+                path.push_back(at);
+            }
+            reverse(path.begin(), path.end());
+            cout << "costo " << distance[i] << ", camino: ";
+            for (int k = 0; k < path.size(); k++) {
+                cout << vertices[path[k]];
+                if (k < path.size() - 1) {
+                    cout << " -> ";
+                }
+            }
+            cout << endl;
+        }
+    }
+}
+
+template <typename T>
+void Graph<T>::print() {
     for (int i = 0; i < vertices.size(); i++) {
         cout << vertices[i] << ": ";
         for (int j = 0; j < adjList[i].size(); j++) {
@@ -88,8 +236,5 @@ void Graph::print() {
         cout << endl;
     }
 }
-
-
-
 
 #endif /* Graph_h */
