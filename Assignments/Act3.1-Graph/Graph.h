@@ -6,6 +6,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <queue>
 #include "Edge.h"
 using namespace std;
 
@@ -19,6 +20,7 @@ public:
     void addVertex(string vertex);
     void addEdge(Edge edge);
     void print();
+    void BFS(string vertex);
 };
 
 int Graph::findVertex(string vertex) {
@@ -28,6 +30,50 @@ int Graph::findVertex(string vertex) {
         return it - vertices.begin();
     }
     return -1;
+}
+
+void Graph::addVertex(string vertex) {
+    if (findVertex(vertex) == -1) {
+        vertices.push_back(vertex);
+        adjList.push_back(vector<Edge>()); // <-
+    } else {
+        throw invalid_argument("el vértice ya existe");
+    }
+}
+
+void Graph::addEdge(Edge edge) {
+    int sourceIndex = findVertex(edge.source);
+    int targetIndex = findVertex(edge.target);
+
+    if (sourceIndex == -1 || targetIndex == -1) {
+        throw invalid_argument("La fuente o el destino no existen");
+    }
+
+    adjList[sourceIndex].push_back(edge);
+}
+
+void Graph::BFS(string vertex) {
+    vector<bool> status(vertices.size(), false);
+    queue<int> q;
+    int index = findVertex(vertex);
+    if (index != -1) {
+        q.push(index);
+        status[index] = true;
+        while (!q.empty()) {
+            index = q.front();
+            cout << vertices[index] << " ";
+            q.pop();
+            for (auto neighbor : adjList[index]) {
+                int neighborIndex = findVertex(neighbor.target);
+                // voy a asumir que existe
+                if (!status[neighborIndex]) {
+                    q.push(neighborIndex);
+                    status[neighborIndex] = true;
+                }
+            }
+        }
+        cout << endl;
+    }
 }
 
 void Graph::print() {

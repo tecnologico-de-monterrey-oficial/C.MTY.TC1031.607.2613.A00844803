@@ -2,145 +2,159 @@
 #ifndef Heap_h
 #define Heap_h
 
+#include <iostream>
+#include <stdexcept>
 #include <vector>
 
-template <typename T>
+template <typename T, bool Minimo = false>
 class Heap {
 private:
-    vector<T> heap;
+    std::vector<T> heap;
+
+    // Compara dos datos de acuerdo con la prioridad del heap.
+    bool tienePrioridad(const T& primero, const T& segundo) const;
     void swap(int a, int b);
-    void shiftDown(int aux);
+    void shiftDown(int index);
+
 public:
-    Heap() {};
+    Heap() {}
     Heap(std::vector<T> list);
+
     void push(T data);
     T pop();
-    void print();
-    void printTree(int index, int space);
+    T top() const;
+    bool empty() const;
+    int size() const;
+    void print() const;
 };
 
-// shiftdown
-template <typename T>
-void Heap<T>::shiftDown(int aux) {
-    // obtenemos el ultimo parent
-    int lastParent = heap.size() / 2 - 1;
-    // iteramos mientras los hijos de aux sean padres
-    while (aux <= lastParent) {
-        // calculamos el índice de primer hijo
-        int first = aux * 2 + 1;
-        // validar si aux tiene 2 hijos o 1 hijo
-        // definimos una varibale para determinar cual hijo es mayor
-        int elder;
-        if (first == heap.size()-1) {
-            // tiene un hijo
-            elder = first;
-        } else {
-            // tiene dos hijos
-            // calculamos el 2do hijo
-            int second = aux * 2 + 2;
-            // validamos cual es que tiene mayor prioridad
-            elder = (heap[first] > heap[second]) ? first : second;
-        }
-        // comparamos si el más grande de los hijos es mayor a aux
-        if (heap[elder] > heap[aux]) {
-            // el mayor de los hijos es de mayor priodidad que el padre
-            swap(aux, elder);
-            // cambiamos el valor de aux igual a elder
-            aux = elder;
-        } else {
-            aux = lastParent+1;
-        }
+// MaxHeap da prioridad al dato mayor y MinHeap al dato menor.
+template <typename T, bool Minimo>
+bool Heap<T, Minimo>::tienePrioridad(const T& primero, const T& segundo) const {
+    if (Minimo) {
+        return primero < segundo;
     }
+
+    return primero > segundo;
 }
 
-// constructor en base a una lista
-template <typename T>
-Heap<T>::Heap(std::vector<T> list) {
-    // actualizamos heap con el valor de list
-    heap = list;
-    // determinar cual es el último de los padres
-    int lastParent = heap.size() / 2 - 1;
-    // iteramos desde el último de los padres hasta el primero
-    int parent = lastParent;
-    while (parent >= 0) {
-        shiftDown(parent);
-        // decrementamos el valor del indice del padre actual
-        parent--;
-    }
-}
-
-// swap function to swap two elements in the heap
-template <typename T>
-void Heap<T>::swap(int a, int b) {
+// Cambia de lugar dos datos del heap.
+template <typename T, bool Minimo>
+void Heap<T, Minimo>::swap(int a, int b) {
     T temp = heap[a];
     heap[a] = heap[b];
     heap[b] = temp;
 }
 
-template <typename T>
-T Heap<T>::pop() {
-    if (heap.size() > 0) {
-        T data = heap[0];
-        heap[0] = heap[heap.size()-1];
-        heap.pop_back();
-        shiftDown(0);
-        return data;
-    }
-    throw std::out_of_range("Heap is empty");
-}
+// Baja un dato hasta recuperar la propiedad del heap.
+template <typename T, bool Minimo>
+void Heap<T, Minimo>::shiftDown(int index) {
+    int lastParent = static_cast<int>(heap.size() / 2) - 1;
 
-template <typename T>
-void Heap<T>::push(T data) {
-    // agrego el elemento al final de lista
-    heap.push_back(data);
-    // determino el índice del elemento agregado
-    int index = heap.size()-1;
-    // encuentro el indice del padre
-    int father = (index - 1) / 2;
-    // itero mientras el índice del padre sea mayor o igual a 0
-    while (father >= 0) {
-        // comparo si el valor del indice es mayor al valor del padre
-        if (heap[index] > heap[father]) {
-            // si es mayor
-            // intercambio los valores
-            swap(index, father);
-            // hago que el indice sea igual al padre
-            index = father;
-            // calculo el nuevo padre
-            father = (index - 1) / 2;
+    while (index <= lastParent) {
+        int first = index * 2 + 1;
+        int priorityChild = first;
+        int second = index * 2 + 2;
+
+        // Si existe un segundo hijo, elegimos el de mayor prioridad.
+        if (second < static_cast<int>(heap.size()) &&
+            tienePrioridad(heap[second], heap[first])) {
+            priorityChild = second;
+        }
+
+        if (tienePrioridad(heap[priorityChild], heap[index])) {
+            swap(index, priorityChild);
+            index = priorityChild;
         } else {
-            // no es mayor
-            // me salgo de la función
-            return;
+            break;
         }
     }
 }
 
-// print function to print the elements of the heap
-template <typename T>
-void Heap<T>::print() {
-    for (int i = 0; i < heap.size(); i++) {
-        cout << heap[i] << " ";
+// Construye un heap a partir de una lista usando heapify.
+template <typename T, bool Minimo>
+Heap<T, Minimo>::Heap(std::vector<T> list) {
+    heap = list;
+
+    int lastParent = static_cast<int>(heap.size() / 2) - 1;
+    for (int parent = lastParent; parent >= 0; parent--) {
+        shiftDown(parent);
     }
-    cout << endl;
 }
 
-// print del tree
-template <typename T>
-void Heap<T>::printTree(int index, int space) {
-    if (index >= heap.size()) {
-        return;
+// Agrega un dato y lo sube hasta recuperar la propiedad del heap.
+template <typename T, bool Minimo>
+void Heap<T, Minimo>::push(T data) {
+    heap.push_back(data);
+    int index = static_cast<int>(heap.size()) - 1;
+
+    while (index > 0) {
+        int parent = (index - 1) / 2;
+
+        if (tienePrioridad(heap[index], heap[parent])) {
+            swap(index, parent);
+            index = parent;
+        } else {
+            break;
+        }
     }
-    space += 5;
-    printTree(2 * index + 2, space);
-    cout << endl;
-    for (int i = 5; i < space; i++) {
-        cout << " ";
-    }
-    cout << heap[index] << "\n";
-    printTree(2 * index + 1, space);
 }
 
+// Elimina y regresa el dato con mayor prioridad.
+template <typename T, bool Minimo>
+T Heap<T, Minimo>::pop() {
+    if (empty()) {
+        throw std::out_of_range("El heap esta vacio");
+    }
 
+    T data = heap[0];
+    heap[0] = heap.back();
+    heap.pop_back();
+
+    if (!empty()) {
+        shiftDown(0);
+    }
+
+    return data;
+}
+
+// Regresa el dato con mayor prioridad sin eliminarlo.
+template <typename T, bool Minimo>
+T Heap<T, Minimo>::top() const {
+    if (empty()) {
+        throw std::out_of_range("El heap esta vacio");
+    }
+
+    return heap[0];
+}
+
+// Indica si el heap no contiene datos.
+template <typename T, bool Minimo>
+bool Heap<T, Minimo>::empty() const {
+    return heap.empty();
+}
+
+// Regresa la cantidad de datos del heap.
+template <typename T, bool Minimo>
+int Heap<T, Minimo>::size() const {
+    return static_cast<int>(heap.size());
+}
+
+// Imprime los datos en el orden interno del heap.
+template <typename T, bool Minimo>
+void Heap<T, Minimo>::print() const {
+    for (int i = 0; i < static_cast<int>(heap.size()); i++) {
+        std::cout << heap[i] << " ";
+    }
+    std::cout << std::endl;
+}
+
+// MinHeap conserva las mismas operaciones que Heap, con prioridad invertida.
+template <typename T>
+class MinHeap : public Heap<T, true> {
+public:
+    MinHeap() : Heap<T, true>() {}
+    MinHeap(std::vector<T> list) : Heap<T, true>(list) {}
+};
 
 #endif /* Heap_h */
