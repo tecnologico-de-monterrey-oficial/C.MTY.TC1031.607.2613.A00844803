@@ -4,8 +4,10 @@
 #include <string>
 #include <vector>
 
+#include "HashTable.h"
 #include "Ruta.h"
 #include "Text.h"
+
 
 using namespace std;
 
@@ -67,11 +69,48 @@ void testRoutes() {
            parseRouteLine("Akureyri,Höfn,,,,", route, reason));
 }
 
+// la tabla empieza en 11 y sube al primo siguiente cuando alfa pasa de 0.75
+void testHash() {
+    HashTable table;
+
+    report("17. Funcion polinomial de \"ab\" con m = 11", 3,
+           table.slotOf("ab"));
+
+    HashTable firstChar(FIRST_CHAR_HASH);
+    report("18. Funcion del primer caracter de \"ab\" con m = 11", 9,
+           firstChar.slotOf("ab"));
+
+    int comparisons = 0;
+    report("19. Insertar una ciudad nueva", true, table.insert("madrid", 0));
+    report("20. Insertar una ciudad repetida", false,
+           table.insert("madrid", 5));
+    report("21. Buscar una ciudad guardada", 0,
+           table.search("madrid", comparisons));
+    report("22. Buscar una ciudad que no existe", -1,
+           table.search("oslo", comparisons));
+
+    for (int i = 1; i < 8; i++) {
+        table.insert("ciudad" + to_string(i), i);
+    }
+
+    report("23. Con 8 claves todavia m = 11", 11, table.stats().m);
+
+    table.insert("ciudad8", 8);
+
+    HashStats stats = table.stats();
+    report("24. Con 9 claves hay rehash a m = 23", 23, stats.m);
+    report("25. Se cuenta un rehash", 1, stats.rehashes);
+    report("26. Nada se pierde despues del rehash", 9, stats.n);
+    report("27. Las claves se siguen encontrando", 8,
+           table.search("ciudad8", comparisons));
+}
+
 int main() {
     cout << "===== PRUEBAS =====\n\n";
 
     testText();
     testRoutes();
+    testHash();
 
     cout << "\nTodas las pruebas pasaron.\n";
     return 0;
