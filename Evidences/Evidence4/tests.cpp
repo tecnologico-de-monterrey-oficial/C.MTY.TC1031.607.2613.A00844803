@@ -5,7 +5,9 @@
 #include <vector>
 
 #include "DataLoader.h"
+#include "Dijkstra.h"
 #include "Graph.h"
+#include "Heap.h"
 #include "HashTable.h"
 #include "Ruta.h"
 #include "Text.h"
@@ -215,6 +217,75 @@ void testLoading() {
                graph.findCity("Geneva") == -1);
 }
 
+void testHeap() {
+    Heap<QueueItem, LowerCost> heap;
+    int values[] = {40, 10, 30, 20};
+    string order;
+
+    for (int i = 0; i < 4; i++) {
+        QueueItem item;
+        item.city = i;
+        item.cost = values[i];
+        heap.push(item);
+    }
+
+    while (!heap.empty()) {
+        order += to_string(heap.pop().cost) + " ";
+    }
+
+    report("43. El min-heap saca de menor a mayor", string("10 20 30 40 "),
+           order);
+}
+
+string routeText(const Graph& graph, const PathResult& result) {
+    if (!result.found) return "sin ruta";
+
+    return joinNames(graph, result.path) + " | " +
+           to_string(result.km) + " km | " +
+           formatDuration(result.minutes) + " | " +
+           to_string(result.segments) + " tramos";
+}
+
+void testDijkstra() {
+    Graph graph = buildSmallGraph();
+    int alfa = graph.findCity("Alfa");
+    int delta = graph.findCity("Delta");
+    int epsilon = graph.findCity("Épsilon");
+
+    PathResult shortest = dijkstra(graph, alfa, delta, TRAIN, BY_KM);
+    PathResult fastest = dijkstra(graph, alfa, delta, TRAIN, BY_TIME);
+
+    report("44. Tren mas corto de Alfa a Delta",
+           string("Alfa Beta Delta | 220 km | 5:00 | 2 tramos"),
+           routeText(graph, shortest));
+    report("45. Tren mas rapido de Alfa a Delta",
+           string("Alfa Beta Gamma Delta | 230 km | 2:20 | 3 tramos"),
+           routeText(graph, fastest));
+
+    PathResult carKm = dijkstra(graph, alfa, delta, CAR, BY_KM);
+    PathResult carTime = dijkstra(graph, alfa, delta, CAR, BY_TIME);
+
+    report("46. Carro mas corto de Alfa a Delta",
+           string("Alfa Beta Delta | 240 km | 3:10 | 2 tramos"),
+           routeText(graph, carKm));
+    report("47. En carro la mas corta y la mas rapida coinciden", true,
+           carKm.path == carTime.path);
+
+    PathResult none = dijkstra(graph, alfa, epsilon, TRAIN, BY_KM);
+    report("48. Sin ruta de Alfa a Épsilon", string("sin ruta"),
+           routeText(graph, none));
+
+    PathResult noTrain = dijkstra(graph, epsilon, delta, TRAIN, BY_KM);
+    report("49. Sin tren de Épsilon a Delta", string("sin ruta"),
+           routeText(graph, noTrain));
+
+    report("50. Cada relajacion hace un push mas el inicial", true,
+           shortest.pushes == shortest.relaxations + 1);
+    report("51. Los pop descartados nunca pasan de los pop", true,
+           shortest.discardedPops <= shortest.pops &&
+               shortest.pops <= shortest.pushes);
+}
+
 int main() {
     cout << "===== PRUEBAS =====\n\n";
 
@@ -223,6 +294,8 @@ int main() {
     testHash();
     testGraph();
     testLoading();
+    testHeap();
+    testDijkstra();
 
     cout << "\nTodas las pruebas pasaron.\n";
     return 0;
