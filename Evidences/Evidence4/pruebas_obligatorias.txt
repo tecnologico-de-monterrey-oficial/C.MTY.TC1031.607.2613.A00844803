@@ -1,0 +1,219 @@
+===== MENU =====
+1. Ciudades en orden alfabetico
+2. Lista de adyacencias
+3. Recorridos del grafo (BFS y DFS)
+4. Rutas entre dos ciudades
+5. Salir
+Opcion: 4
+Ciudad de origen: Lisboa
+Ciudad de destino: Helsinki
+Prediccion: la ruta mas corta y la mas rapida seran la misma? (s/n): n
+Prediccion: sera mas rapido el tren o el carro? (t/c): t
+
+--- Tren | mas corta (km) ---
+Ruta: Lisboa -> Faro -> Sevilla -> Barcelona -> Montpellier -> Marseille -> Nice -> Milan -> Venice -> Vienna -> Warsaw -> Bialystok -> Vilnius -> Riga -> Tallinn -> Helsinki
+Distancia: 4691 km | Tiempo: 63:50 | Tramos: 15
+Dijkstra: push 81 | pop 78 | pop descartados 2 | relajaciones 80
+
+--- Tren | mas rapida (tiempo) ---
+Ruta: Lisboa -> Faro -> Sevilla -> Madrid -> Barcelona -> Montpellier -> Marseille -> Lyon -> Paris -> Frankfurt -> Hamburg -> Copenhagen -> Stockholm -> Tallinn -> Helsinki
+Distancia: 5642 km | Tiempo: 46:51 | Tramos: 14
+Dijkstra: push 82 | pop 76 | pop descartados 6 | relajaciones 81
+
+--- Carro | mas corta (km) ---
+Ruta: Lisboa -> Faro -> Sevilla -> Madrid -> Bordeaux -> Paris -> Frankfurt -> Hamburg -> Copenhagen -> Stockholm -> Tallinn -> Helsinki
+Distancia: 5207 km | Tiempo: 55:57 | Tramos: 11
+Dijkstra: push 83 | pop 80 | pop descartados 3 | relajaciones 82
+
+--- Carro | mas rapida (tiempo) ---
+Ruta: Lisboa -> Faro -> Sevilla -> Madrid -> Bordeaux -> Paris -> Frankfurt -> Hamburg -> Copenhagen -> Stockholm -> Tallinn -> Helsinki
+Distancia: 5207 km | Tiempo: 55:57 | Tramos: 11
+Dijkstra: push 82 | pop 80 | pop descartados 2 | relajaciones 81
+
+En tren la ruta mas corta y la mas rapida son diferentes.
+Tu prediccion de misma ruta: coincidio.
+El medio mas rapido es el tren: tu prediccion coincidio.
+
+===== MENU =====
+1. Ciudades en orden alfabetico
+2. Lista de adyacencias
+3. Recorridos del grafo (BFS y DFS)
+4. Rutas entre dos ciudades
+5. Salir
+Opcion: 4
+Ciudad de origen: Barcelona
+Ciudad de destino: Sevilla
+Prediccion: la ruta mas corta y la mas rapida seran la misma? (s/n): s
+Prediccion: sera mas rapido el tren o el carro? (t/c): t
+
+--- Tren | mas corta (km) ---
+Ruta: Barcelona -> Sevilla
+Distancia: 550 km | Tiempo: 5:40 | Tramos: 1
+Dijkstra: push 10 | pop 6 | pop descartados 0 | relajaciones 9
+
+--- Tren | mas rapida (tiempo) ---
+Ruta: Barcelona -> Madrid -> Sevilla
+Distancia: 1099 km | Tiempo: 5:20 | Tramos: 2
+Dijkstra: push 17 | pop 7 | pop descartados 0 | relajaciones 16
+
+--- Carro | mas corta (km) ---
+Ruta: Barcelona -> Sevilla
+Distancia: 994 km | Tiempo: 9:49 | Tramos: 1
+Dijkstra: push 22 | pop 11 | pop descartados 0 | relajaciones 21
+
+--- Carro | mas rapida (tiempo) ---
+Ruta: Barcelona -> Sevilla
+Distancia: 994 km | Tiempo: 9:49 | Tramos: 1
+Dijkstra: push 18 | pop 9 | pop descartados 1 | relajaciones 17
+
+En tren la ruta mas corta y la mas rapida son diferentes.
+Tu prediccion de misma ruta: no coincidio.
+El medio mas rapido es el tren: tu prediccion coincidio.
+
+===== MENU =====
+1. Ciudades en orden alfabetico
+2. Lista de adyacencias
+3. Recorridos del grafo (BFS y DFS)
+4. Rutas entre dos ciudades
+5. Salir
+Opcion: 4
+Ciudad de origen: Sevilla
+Ciudad de destino: Barcelona
+Prediccion: la ruta mas corta y la mas rapida seran la misma? (s/n): s
+Prediccion: sera mas rapido el tren o el carro? (t/c): t
+
+--- Tren | mas corta (km) ---
+Ruta: Sevilla -> Barcelona
+Distancia: 550 km | Tiempo: 5:40 | Tramos: 1
+Dijkstra: push 12 | pop 5 | pop descartados 0 | relajaciones 11
+
+--- Tren | mas rapida (tiempo) ---
+Ruta: Sevilla -> Madrid -> Barcelona
+Distancia: 1099 km | Tiempo: 5:05 | Tramos: 2
+Dijkstra: push 11 | pop 3 | pop descartados 0 | relajaciones 10
+
+--- Carro | mas corta (km) ---
+Ruta: Sevilla -> Barcelona
+Distancia: 993 km | Tiempo: 10:16 | Tramos: 1
+Dijkstra: push 12 | pop 11 | pop descartados 0 | relajaciones 11
+
+--- Carro | mas rapida (tiempo) ---
+Ruta: Sevilla -> Madrid -> Barcelona
+Distancia: 1056 km | Tiempo: 9:20 | Tramos: 2
+Dijkstra: push 13 | pop 10 | pop descartados 0 | relajaciones 12
+
+En tren la ruta mas corta y la mas rapida son diferentes.
+En carro la ruta mas corta y la mas rapida son diferentes.
+Tu prediccion de misma ruta: no coincidio.
+El medio mas rapido es el tren: tu prediccion coincidio.
+
+===== MENU =====
+1. Ciudades en orden alfabetico
+2. Lista de adyacencias
+3. Recorridos del grafo (BFS y DFS)
+4. Rutas entre dos ciudades
+5. Salir
+Opcion: 4
+Ciudad de origen: Madrir
+La ciudad "Madrir" no existe en el grafo. Intenta de nuevo.
+Ciudad de origen: Madrid
+Ciudad de destino: Bubronivk
+La ciudad "Bubronivk" no existe en el grafo. Intenta de nuevo.
+Ciudad de destino: Dubrovnik
+Prediccion: la ruta mas corta y la mas rapida seran la misma? (s/n): s
+Prediccion: sera mas rapido el tren o el carro? (t/c): c
+
+--- Tren | mas corta (km) ---
+No hay ruta en tren de Madrid a Dubrovnik.
+
+--- Tren | mas rapida (tiempo) ---
+No hay ruta en tren de Madrid a Dubrovnik.
+
+--- Carro | mas corta (km) ---
+Ruta: Madrid -> Barcelona -> Montpellier -> Marseille -> Nice -> Milan -> Venice -> Ljubljana -> Zagreb -> Split -> Dubrovnik
+Distancia: 2719 km | Tiempo: 32:22 | Tramos: 10
+Dijkstra: push 63 | pop 57 | pop descartados 2 | relajaciones 62
+
+--- Carro | mas rapida (tiempo) ---
+Ruta: Madrid -> Barcelona -> Montpellier -> Marseille -> Nice -> Milan -> Venice -> Ljubljana -> Zagreb -> Split -> Dubrovnik
+Distancia: 2719 km | Tiempo: 32:22 | Tramos: 10
+Dijkstra: push 66 | pop 58 | pop descartados 1 | relajaciones 65
+
+Tu prediccion de misma ruta: coincidio.
+Solo hay ruta en carro, asi que no se puede comparar cual es mas rapido.
+
+===== MENU =====
+1. Ciudades en orden alfabetico
+2. Lista de adyacencias
+3. Recorridos del grafo (BFS y DFS)
+4. Rutas entre dos ciudades
+5. Salir
+Opcion: 4
+Ciudad de origen: Madrid
+Ciudad de destino: s
+La ciudad "s" no existe en el grafo. Intenta de nuevo.
+Ciudad de destino: Reykjavik
+Prediccion: la ruta mas corta y la mas rapida seran la misma? (s/n): s
+Prediccion: sera mas rapido el tren o el carro? (t/c): c
+
+--- Tren | mas corta (km) ---
+No hay ruta en tren de Madrid a Reykjavik.
+
+--- Tren | mas rapida (tiempo) ---
+No hay ruta en tren de Madrid a Reykjavik.
+
+--- Carro | mas corta (km) ---
+No hay ruta en carro de Madrid a Reykjavik.
+
+--- Carro | mas rapida (tiempo) ---
+No hay ruta en carro de Madrid a Reykjavik.
+
+No hay forma de llegar entre estas ciudades, ni en tren ni en carro.
+
+===== MENU =====
+1. Ciudades en orden alfabetico
+2. Lista de adyacencias
+3. Recorridos del grafo (BFS y DFS)
+4. Rutas entre dos ciudades
+5. Salir
+Opcion: 4
+Ciudad de origen: Graz
+La ciudad "Graz" no existe en el grafo. Intenta de nuevo.
+Ciudad de origen: Barcelona
+Ciudad de destino: Madrid
+Prediccion: la ruta mas corta y la mas rapida seran la misma? (s/n): n
+Prediccion: sera mas rapido el tren o el carro? (t/c): t
+
+--- Tren | mas corta (km) ---
+Ruta: Barcelona -> Valencia -> Madrid
+Distancia: 619 km | Tiempo: 5:50 | Tramos: 2
+Dijkstra: push 11 | pop 7 | pop descartados 0 | relajaciones 10
+
+--- Tren | mas rapida (tiempo) ---
+Ruta: Barcelona -> Madrid
+Distancia: 625 km | Tiempo: 2:45 | Tramos: 1
+Dijkstra: push 6 | pop 3 | pop descartados 0 | relajaciones 5
+
+--- Carro | mas corta (km) ---
+Ruta: Barcelona -> Madrid
+Distancia: 623 km | Tiempo: 7:11 | Tramos: 1
+Dijkstra: push 8 | pop 5 | pop descartados 0 | relajaciones 7
+
+--- Carro | mas rapida (tiempo) ---
+Ruta: Barcelona -> Valencia -> Madrid
+Distancia: 699 km | Tiempo: 7:08 | Tramos: 2
+Dijkstra: push 9 | pop 5 | pop descartados 0 | relajaciones 8
+
+En tren la ruta mas corta y la mas rapida son diferentes.
+En carro la ruta mas corta y la mas rapida son diferentes.
+Tu prediccion de misma ruta: coincidio.
+El medio mas rapido es el tren: tu prediccion coincidio.
+
+===== MENU =====
+1. Ciudades en orden alfabetico
+2. Lista de adyacencias
+3. Recorridos del grafo (BFS y DFS)
+4. Rutas entre dos ciudades
+5. Salir
+Opcion: 5
+Hasta luego.
