@@ -3,6 +3,7 @@
 **Cesar Cardenas - A00844803**
 
 ## Video explicativo
+https://drive.google.com/file/d/1rj-cfbrR0a0tQuRT0bH_xHUChA_R_Ebf/view?usp=sharing
 
 ## Compilar y ejecutar
 
