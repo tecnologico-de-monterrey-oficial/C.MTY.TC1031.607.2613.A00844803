@@ -4,9 +4,12 @@
 #include <string>
 #include <vector>
 
+#include "DataLoader.h"
+#include "Graph.h"
 #include "HashTable.h"
 #include "Ruta.h"
 #include "Text.h"
+#include "Traversals.h"
 
 
 using namespace std;
@@ -105,12 +108,121 @@ void testHash() {
            table.search("ciudad8", comparisons));
 }
 
+string joinNames(const Graph& graph, const vector<int>& cities) {
+    string result;
+
+    for (size_t i = 0; i < cities.size(); i++) {
+        if (i > 0) result += " ";
+        result += graph.cityName(cities[i]);
+    }
+
+    return result;
+}
+
+// grafo chiquito hecho a mano para saber exactamente que debe salir
+Graph buildSmallGraph() {
+    const char* lines[] = {
+        "Alfa,Beta,1:00,100,1:30,90",
+        "Alfa,Gamma,3:20,300,,",
+        "Beta,Gamma,0:30,50,0:20,40",
+        "Beta,Delta,4:00,120,1:40,150",
+        "Gamma,Delta,0:50,80,,",
+        "Épsilon,Alfa,,,2:00,200"
+    };
+
+    Graph graph;
+
+    for (int i = 0; i < 6; i++) {
+        Ruta route;
+        string reason;
+        parseRouteLine(lines[i], route, reason);
+        graph.addRoute(route);
+    }
+
+    graph.sortNeighbors();
+    return graph;
+}
+
+void testGraph() {
+    Graph graph = buildSmallGraph();
+    long long comparisons = 0;
+    int alfa = graph.findCity("alfa");
+
+    report("28. El grafo tiene 5 ciudades", 5, graph.cityCount());
+    report("29. Buscar Épsilon sin acento ni mayusculas", true,
+           graph.findCity("EPSILON") == graph.findCity("Épsilon") &&
+               graph.findCity("epsilon") != -1);
+    report("30. Una ciudad inexistente regresa -1", -1,
+           graph.findCity("Oslo"));
+    report("31. Orden alfabetico ignora acentos",
+           string("Alfa Beta Delta Épsilon Gamma"),
+           joinNames(graph, graph.alphabeticalOrder(comparisons)));
+
+    vector<int> neighbors;
+
+    for (size_t i = 0; i < graph.neighbors(alfa).size(); i++) {
+        neighbors.push_back(graph.neighbors(alfa)[i].to);
+    }
+
+    report("32. Vecinos de Alfa en orden alfabetico", string("Beta Gamma"),
+           joinNames(graph, neighbors));
+
+    vector<Visit> visits = bfs(graph, alfa);
+    vector<int> bfsOrder;
+    string levels;
+
+    for (size_t i = 0; i < visits.size(); i++) {
+        bfsOrder.push_back(visits[i].city);
+        levels += to_string(visits[i].level) + " ";
+    }
+
+    report("33. BFS desde Alfa", string("Alfa Beta Gamma Delta"),
+           joinNames(graph, bfsOrder));
+    report("34. Niveles del BFS", string("0 1 1 2 "), levels);
+
+    vector<int> dfsOrder = dfs(graph, alfa);
+    report("35. DFS desde Alfa", string("Alfa Beta Delta Gamma"),
+           joinNames(graph, dfsOrder));
+    report("36. Ciudades que no se alcanzan desde Alfa", string("Épsilon"),
+           joinNames(graph, unreachableCities(graph, dfsOrder)));
+}
+
+void testLoading() {
+    Graph graph;
+    vector<Ruta> routes;
+    vector<InvalidLine> invalid;
+    int total = 0;
+
+    bool loaded = loadData("EuropeCities2026.csv", routes, invalid, total, graph);
+    string lineNumbers;
+
+    for (size_t i = 0; i < invalid.size(); i++) {
+        lineNumbers += to_string(invalid[i].lineNumber) + " ";
+    }
+
+    report("37. El archivo se abre", true, loaded);
+    report("38. Renglones leidos, validos y descartados", string("237 230 7"),
+           to_string(total) + " " + to_string(routes.size()) + " " +
+               to_string(invalid.size()));
+    report("39. Numero de los renglones descartados",
+           string("44 55 68 103 118 191 236 "), lineNumbers);
+    report("40. Ciudades del grafo", 85, graph.cityCount());
+    report("41. Ciudades con acento se encuentran sin acento", true,
+           graph.findCity("malaga") != -1 && graph.findCity("OSTERSUND") != -1);
+    report("42. Ciudades que solo estaban en renglones invalidos no existen",
+           true,
+           graph.findCity("Graz") == -1 && graph.findCity("Vigo") == -1 &&
+               graph.findCity("Geneva") == -1);
+}
+
 int main() {
     cout << "===== PRUEBAS =====\n\n";
 
     testText();
     testRoutes();
     testHash();
+    testGraph();
+    testLoading();
 
     cout << "\nTodas las pruebas pasaron.\n";
     return 0;
