@@ -6,6 +6,7 @@
 
 #include "DataLoader.h"
 #include "Dijkstra.h"
+#include "Experiment.h"
 #include "Graph.h"
 #include "Heap.h"
 #include "HashTable.h"
@@ -286,6 +287,36 @@ void testDijkstra() {
                shortest.pops <= shortest.pushes);
 }
 
+void testExperiment() {
+    Graph graph;
+    vector<Ruta> routes;
+    vector<InvalidLine> invalid;
+    int total = 0;
+    vector<string> names;
+
+    loadData("EuropeCities2026.csv", routes, invalid, total, graph);
+
+    for (int i = 0; i < graph.cityCount(); i++) {
+        names.push_back(graph.cityName(i));
+    }
+
+    ExperimentRow polynomial = measureHash(names, POLYNOMIAL_HASH);
+    ExperimentRow firstChar = measureHash(names, FIRST_CHAR_HASH);
+
+    report("52. Las dos tablas terminan con el mismo m y las mismas ciudades",
+           string("197 85 197 85"),
+           to_string(polynomial.stats.m) + " " +
+               to_string(polynomial.stats.n) + " " +
+               to_string(firstChar.stats.m) + " " +
+               to_string(firstChar.stats.n));
+    report("53. El primer caracter hace listas mas largas", true,
+           firstChar.stats.longestList > polynomial.stats.longestList);
+    report("54. El primer caracter cuesta mas comparaciones", true,
+           firstChar.averageComparisons > polynomial.averageComparisons);
+
+    runHashExperiment(names);
+}
+
 int main() {
     cout << "===== PRUEBAS =====\n\n";
 
@@ -296,6 +327,7 @@ int main() {
     testLoading();
     testHeap();
     testDijkstra();
+    testExperiment();
 
     cout << "\nTodas las pruebas pasaron.\n";
     return 0;
